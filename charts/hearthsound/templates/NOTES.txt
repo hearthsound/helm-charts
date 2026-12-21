@@ -1,0 +1,11 @@
+Hearthsound is running in deployment {{ include "hearthsound.fullname" . }}.
+
+On first start the server logs a one-time setup URL. Read it from the pod log:
+
+  kubectl logs deploy/{{ include "hearthsound.fullname" . }} | grep setup
+
+Then open the link in a browser to create the administrator account.
+
+To reach the service from this machine:
+
+  kubectl port-forward svc/{{ include "hearthsound.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}

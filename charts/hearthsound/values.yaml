@@ -1,0 +1,65 @@
+image:
+  repository: ghcr.io/hearthsound/hearthsound
+  # Defaults to the chart appVersion when empty.
+  tag: ""
+  # Set to `ytdlp` to use the variant image with yt-dlp installed.
+  variant: ""
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 4327
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: hearthsound.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: hearthsound-tls
+  #    hosts:
+  #      - hearthsound.local
+
+persistence:
+  data:
+    size: 5Gi
+    storageClass: ""
+    existingClaim: ""
+  storage:
+    size: 100Gi
+    storageClass: ""
+    existingClaim: ""
+
+# Scanned music folders and import roots mounted into the container. Each item:
+#   - name: music
+#     mountPath: /music
+#     readOnly: true
+#     hostPath: /srv/music
+#     # or existingClaim: music-pvc
+extraLibraryMounts: []
+
+# Extra TOML appended after the fixed [server] and [paths] sections of
+# /etc/hearthsound/hearthsound.toml.
+config: ""
+
+secretKey:
+  # Name of an existing Secret holding the base64-encoded 32-byte key under the
+  # `secret-key` key. When empty, the chart creates one and keeps its value on
+  # upgrade.
+  existingSecret: ""
+
+resources: {}
+  # limits:
+  #   cpu: "2"
+  #   memory: 2Gi
+  # requests:
+  #   cpu: 250m
+  #   memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

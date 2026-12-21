@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "hearthsound.fullname" . }}
+  labels:
+    {{- include "hearthsound.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "hearthsound.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "hearthsound.selectorLabels" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        runAsNonRoot: true
+      containers:
+        - name: hearthsound
+          image: {{ include "hearthsound.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - serve
+            - --config
+            - /etc/hearthsound/hearthsound.toml
+          ports:
+            - name: http
+              containerPort: 4327
+              protocol: TCP
+          env:
+            - name: HEARTHSOUND_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "hearthsound.secretName" . }}
+                  key: secret-key
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: storage
+              mountPath: /storage
+            - name: config
+              mountPath: /etc/hearthsound
+              readOnly: true
+            {{- range .Values.extraLibraryMounts }}
+            - name: {{ .name }}
+              mountPath: {{ .mountPath }}
+              readOnly: {{ if hasKey . "readOnly" }}{{ .readOnly }}{{ else }}true{{ end }}
+            {{- end }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "hearthsound.dataClaimName" . }}
+        - name: storage
+          persistentVolumeClaim:
+            claimName: {{ include "hearthsound.storageClaimName" . }}
+        - name: config
+          configMap:
+            name: {{ include "hearthsound.configName" . }}
+        {{- range .Values.extraLibraryMounts }}
+        - name: {{ .name }}
+          {{- if .existingClaim }}
+          persistentVolumeClaim:
+            claimName: {{ .existingClaim }}
+          {{- else if .hostPath }}
+          hostPath:
+            path: {{ .hostPath }}
+          {{- else }}
+          {{- fail (printf "extraLibraryMounts entry %q needs hostPath or existingClaim" .name) }}
+          {{- end }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
