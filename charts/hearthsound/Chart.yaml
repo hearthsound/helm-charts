@@ -2,8 +2,8 @@ apiVersion: v2
 name: hearthsound
 description: Hearthsound music server
 type: application
-version: 0.2.0
-appVersion: "0.2.0"
+version: 0.3.0
+appVersion: "0.3.0"
 home: https://hearthsound.app
 sources:
   - https://github.com/hearthsound/hearthsound
