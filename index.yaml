@@ -2,6 +2,19 @@ apiVersion: v1
 entries:
   hearthsound:
   - apiVersion: v2
+    appVersion: 0.6.1
+    created: "2026-12-24T07:48:29.023646064Z"
+    description: Hearthsound music server
+    digest: 4cdf89782280f6040b44a5d4b5c4308330a1cef5b14966d30e96a6bd4576dfee
+    home: https://hearthsound.app
+    name: hearthsound
+    sources:
+    - https://github.com/hearthsound/hearthsound
+    type: application
+    urls:
+    - https://github.com/hearthsound/helm-charts/releases/download/hearthsound-0.6.1/hearthsound-0.6.1.tgz
+    version: 0.6.1
+  - apiVersion: v2
     appVersion: 0.6.0
     created: "2026-12-24T05:27:20.745325484Z"
     description: Hearthsound music server
@@ -105,4 +118,4 @@ entries:
     urls:
     - https://github.com/hearthsound/helm-charts/releases/download/hearthsound-0.1.0/hearthsound-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T05:27:20.745341406Z"
+generated: "2026-12-24T07:48:29.023678482Z"
